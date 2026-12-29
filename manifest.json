@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Vogel",
+  "description": "A beautiful Swiss bird in every new tab. Guess its name, or just enjoy the view.",
+  "version": "1.0.0",
+  "chrome_url_overrides": { "newtab": "newtab.html" }
+}

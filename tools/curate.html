@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Curate photos</title>
+<style>
+  body { font: 14px system-ui; margin: 16px; background: #222; color: #eee; }
+  h2 { font-size: 14px; margin: 14px 0 4px; }
+  img { height: 130px; margin: 2px; cursor: pointer; vertical-align: top; }
+  img.no { opacity: .2; outline: 3px solid red; }
+  textarea { width: 100%; height: 90px; }
+</style>
+<p>Click photos to reject them, paste the list into <code>tools/rejected.json</code>, then run <code>node tools/build-data.mjs</code>.</p>
+<textarea id="out" readonly></textarea>
+<div id="sheet"></div>
+<script src="curate.js" type="module"></script>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Neuer Tab</title>
+  <link rel="stylesheet" href="newtab.css">
+  <script src="newtab.js" type="module"></script>
+</head>
+<body data-state="question">
+  <header>
+    <div id="logo">Vögel<br>der Schweiz</div>
+    <div id="langs" role="group" aria-label="Sprache">
+      <button data-lang="de">Deutsch</button>
+      <button data-lang="en">English</button>
+      <button data-lang="la">Latein</button>
+    </div>
+  </header>
+
+  <h1 id="title"></h1>
+
+  <main>
+    <div id="text">
+      <form id="guess" autocomplete="off">
+        <label for="name">Welcher Vogel ist das?</label>
+        <input id="name" placeholder="Name eingeben" spellcheck="false">
+      </form>
+      <div id="choices" tabindex="-1" hidden></div>
+      <section id="answer" aria-live="polite" hidden>
+        <p id="verdict"></p>
+        <dl id="facts"></dl>
+        <p id="about"></p>
+      </section>
+      <nav>
+        <button id="next" title="Nächster Vogel (→)">Nächster Vogel</button>
+        <button id="reveal" title="Name zeigen (R)">Auflösen</button>
+        <button id="sound" title="Stimme abspielen (S)">Stimme hören</button>
+      </nav>
+    </div>
+    <figure>
+      <div id="frame"><img id="photo" alt=""></div>
+      <figcaption id="credit"></figcaption>
+    </figure>
+  </main>
+</body>
+</html>
