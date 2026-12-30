@@ -28,10 +28,24 @@ button { cursor: pointer; }
 
 header { position: absolute; top: 28px; left: var(--margin); right: var(--margin); display: flex; justify-content: space-between; align-items: flex-start; font-size: 14px; }
 #logo { margin: -3px 0 0 -1px; font-size: 26px; line-height: .96; font-weight: 700; letter-spacing: -.045em; }
+#controls { display: flex; gap: 44px; }
 #langs { display: flex; gap: 20px; }
 #langs button { color: var(--grey); }
 #langs button:hover { color: var(--red); }
 #langs [aria-pressed=true] { color: var(--ink); font-weight: 700; }
+
+#menu-button { font-weight: 700; }
+#menu-button:hover { color: var(--red); }
+#menu { position: fixed; inset: 60px var(--margin) auto auto; width: 340px; max-width: calc(100vw - 2 * var(--margin)); margin: 0; padding: 20px 24px 24px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-size: 14px; }
+#menu fieldset { margin: 0; padding: 0; border: 0; }
+#menu legend, #sites-field label { padding: 0; color: var(--grey); }
+#menu fieldset label { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+#menu b { display: block; font-size: 16px; }
+#menu input { flex: none; margin: 0; accent-color: var(--ink); }
+#sites-field { margin-top: 16px; }
+#sites { display: block; width: 100%; margin-top: 6px; padding: 8px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+#sites::placeholder { color: var(--grey); }
+#sites:focus { outline: 0; border-color: var(--red); }
 
 /* Sized so that the longest name still fits on one line. */
 h1 {
@@ -68,6 +82,8 @@ figure { grid-area: 1 / 8 / auto / span 5; min-width: 0; }
 #choices button:hover { color: var(--red); }
 #choices small { color: var(--grey); font-size: 14px; font-weight: 400; letter-spacing: 0; text-align: right; }
 
+#hold { margin-bottom: 24px; color: var(--red); font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+
 #verdict { margin-bottom: 12px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 #verdict.wrong { color: var(--red); }
 #facts { border-top: 2px solid var(--ink); }
@@ -83,6 +99,11 @@ nav button:hover { color: var(--red); }
 #answer:not([hidden]) + nav #next:hover { background: var(--red); }
 #sound.playing { color: var(--red); }
 
+/* On large screens the question needs only 3 columns, so the photo moves one column to the left. */
+@media (min-width: 1800px) {
+  [data-state=question] #text { grid-column-end: span 3; }
+  [data-state=question] figure { grid-column-start: 4; }
+}
 @media (max-width: 860px) {
   body { padding-top: 28px; }
   header { position: static; margin-bottom: 32px; }

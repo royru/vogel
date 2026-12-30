@@ -1,4 +1,5 @@
 import { LANGS, isCorrect, options, pick } from './quiz.js';
+import { isBlocked, parseSites } from './sites.js';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -107,6 +108,8 @@ function offerChoices() {
 function finish(kind, message, level) {
   if (done) return;
   done = true;
+  if (guessed) free = true;
+  renderHold();
   verdict = { kind, message };
   const levels = store.get('levels', {});
   levels[bird.id] = level === 'up' ? (levels[bird.id] ?? 0) + 1 : level;
@@ -170,6 +173,7 @@ function shorten(text, locale) {
 $('guess').onsubmit = e => {
   e.preventDefault();
   if (!$('name').value.trim()) return;
+  guessed = true;
   if (isCorrect($('name').value, bird, birds)) finish('right', 'Richtig.', 'up');
   else offerChoices();
 };
@@ -187,6 +191,49 @@ function soundState(playing) {
 audio.onplay = () => soundState(true);
 audio.onpause = audio.onended = () => soundState(false);
 
+// Advanced mode: leaving for a listed site is cancelled until a guess was made and answered. "Auflösen" alone does not count.
+const blocked = url => store.get('mode', 'simple') === 'advanced' && isBlocked(url, parseSites(store.get('sites', '')));
+let guessed = false, free = false, target;
+const tab = await chrome.tabs.getCurrent();
+chrome.webNavigation.onBeforeNavigate.addListener(({ tabId, parentFrameId, url }) => {
+  if (free || tabId !== tab.id || parentFrameId !== -1) return;
+  if (!blocked(url)) return;
+  chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('stay.html') });
+  target = url;
+  renderHold();
+  if (!$('guess').hidden) $('name').focus();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('hold').animate({ transform: [0, -6, 5, -4, 2, 0].map(x => `translateX(${x}px)`) }, { duration: 420, easing: 'ease-in-out' });
+});
+function renderHold() {
+  if (!target) return;
+  const site = new URL(target).hostname.replace(/^www\./, '');
+  $('hold').textContent = `Zuerst ein Vogel, dann ${site}.`;
+  $('hold').hidden = free || !blocked(target);
+  $('go').textContent = `Weiter zu ${site}`;
+  $('go').hidden = !free;
+}
+$('go').onclick = () => { location.href = target; };
+
+function showMenu() {
+  const mode = store.get('mode', 'simple');
+  $('menu').elements.mode.value = mode;
+  $('sites-field').hidden = mode !== 'advanced';
+}
+$('menu').onsubmit = e => e.preventDefault();
+$('menu').oninput = () => {
+  store.set('mode', $('menu').elements.mode.value);
+  store.set('sites', $('sites').value);
+  showMenu();
+  renderHold();
+};
+// Another tab may have changed the settings in the meantime.
+$('menu').onbeforetoggle = e => {
+  if (e.newState !== 'open') return;
+  $('sites').value = store.get('sites', '');
+  showMenu();
+};
+
 const langButtons = [...document.querySelectorAll('[data-lang]')];
 const showLang = () => langButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
 for (const b of langButtons) b.onclick = () => {
@@ -199,7 +246,7 @@ for (const b of langButtons) b.onclick = () => {
 
 addEventListener('keydown', e => {
   if (e.key === 'Escape') return document.activeElement.blur();
-  if (e.target === $('name') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   const button = { ArrowRight: 'next', s: 'sound', r: 'reveal' }[e.key];
   if (button && !$(button).hidden) $(button).click();
 });

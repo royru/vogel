@@ -4,23 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
   <title>Neuer Tab</title>
+  <link rel="icon" href="icons/icon.svg">
   <link rel="stylesheet" href="newtab.css">
   <script src="newtab.js" type="module"></script>
 </head>
 <body data-state="question">
   <header>
     <div id="logo">Vögel<br>der Schweiz</div>
-    <div id="langs" role="group" aria-label="Sprache">
-      <button data-lang="de">Deutsch</button>
-      <button data-lang="en">English</button>
-      <button data-lang="la">Latein</button>
+    <div id="controls">
+      <div id="langs" role="group" aria-label="Sprache">
+        <button data-lang="de">Deutsch</button>
+        <button data-lang="en">English</button>
+        <button data-lang="la">Latein</button>
+      </div>
+      <button id="menu-button" popovertarget="menu">Menü</button>
     </div>
+    <form id="menu" popover>
+      <fieldset>
+        <legend>Modus</legend>
+        <label><input type="radio" name="mode" value="simple"> <span><b>Einfach</b>Raten, wann du willst.</span></label>
+        <label><input type="radio" name="mode" value="advanced"> <span><b>Vogel vor Vergnügen</b>Erst einen Vogel raten, dann öffnen sich die Webseiten auf deiner Liste.</span></label>
+      </fieldset>
+      <div id="sites-field" hidden>
+        <label for="sites">Webseiten, eine pro Zeile</label>
+        <textarea id="sites" rows="6" placeholder="instagram.com" spellcheck="false" autocapitalize="off"></textarea>
+      </div>
+    </form>
   </header>
 
   <h1 id="title"></h1>
 
   <main>
     <div id="text">
+      <p id="hold" role="status" hidden></p>
       <form id="guess" autocomplete="off">
         <label for="name">Welcher Vogel ist das?</label>
         <input id="name" placeholder="Name eingeben" spellcheck="false">
@@ -34,6 +50,7 @@
       <nav>
         <button id="next" title="Nächster Vogel (→)">Nächster Vogel</button>
         <button id="reveal" title="Name zeigen (R)">Auflösen</button>
+        <button id="go" hidden></button>
         <button id="sound" title="Stimme abspielen (S)">Stimme hören</button>
       </nav>
     </div>

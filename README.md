@@ -1,4 +1,4 @@
-# Vogel
+# Vogel vor Vergnügen
 
 A Chrome extension that shows a bird found in Switzerland in every new tab. Guess its German, English or Latin name, listen to its voice, or just enjoy the photo.
 
@@ -14,6 +14,7 @@ There is no build step and there are no dependencies.
 - Type a name and press Enter. Small typos and `ae` for `ä` are fine. After a wrong guess you choose from four birds.
 - With the cursor outside the text field: `→` next bird, `S` sound, `R` reveal.
 - Deutsch, English and Latein at the top right switch the main name.
+- **Menü** at the top right: in the mode *Vogel vor Vergnügen* (bird before pleasure), the websites you list there open from a new tab only after one guess.
 - Birds you miss come back more often. Progress stays in your browser.
 
 ## Data
