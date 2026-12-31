@@ -47,6 +47,7 @@ function show() {
     image = bird.images.find(i => i.url === c.url);
   }
   store.set('queued', choose(bird.id));
+  sessionStorage.shown = JSON.stringify({ id: bird.id, url: image.url });
   done = false;
   audio.pause();
   $('photo').classList.remove('ready');
@@ -108,7 +109,7 @@ function offerChoices() {
 function finish(kind, message, level) {
   if (done) return;
   done = true;
-  if (guessed) free = true;
+  if (guessed) setFree();
   renderHold();
   verdict = { kind, message };
   const levels = store.get('levels', {});
@@ -149,14 +150,17 @@ function renderAnswer() {
 // First sentences of the Wikipedia article. A few articles are only found under the common name.
 async function renderAbout() {
   const b = bird, site = lang === 'en' ? 'en' : 'de';
-  $('about').replaceChildren();
+  const more = b.vw ? site === 'en'
+    ? ['More at the ', link('Swiss Ornithological Institute', `https://www.vogelwarte.ch/en/birds-of-switzerland/${b.vw[1]}/`), '.']
+    : ['Mehr bei der ', link('Vogelwarte', `https://www.vogelwarte.ch/de/voegel-der-schweiz/${b.vw[0]}/`), '.'] : [];
+  $('about').replaceChildren(...more);
   for (const title of [b.la, b[site]]) {
     try {
       const res = await fetch(`https://${site}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
       if (!res.ok) continue;
       const page = await res.json();
       if (b !== bird || !done || site !== (lang === 'en' ? 'en' : 'de')) return;
-      $('about').replaceChildren(shorten(page.extract, site), ' ', link('Wikipedia', page.content_urls.desktop.page), ', CC BY-SA');
+      $('about').replaceChildren(shorten(page.extract, site), ' ', link('Wikipedia', page.content_urls.desktop.page), ', CC BY-SA. ', ...more);
       return;
     } catch { return; } // offline: the facts are enough
   }
@@ -191,20 +195,27 @@ function soundState(playing) {
 audio.onplay = () => soundState(true);
 audio.onpause = audio.onended = () => soundState(false);
 
-// Advanced mode: leaving for a listed site is cancelled until a guess was made and answered. "Auflösen" alone does not count.
-const blocked = url => store.get('mode', 'simple') === 'advanced' && isBlocked(url, parseSites(store.get('sites', '')));
+// Advanced mode: background.js keeps this tab here until a guess was made and answered. "Auflösen" alone does not count.
+const tabKey = `tab${(await chrome.tabs.getCurrent()).id}`;
 let guessed = false, free = false, target;
-const tab = await chrome.tabs.getCurrent();
-chrome.webNavigation.onBeforeNavigate.addListener(({ tabId, parentFrameId, url }) => {
-  if (free || tabId !== tab.id || parentFrameId !== -1) return;
-  if (!blocked(url)) return;
-  chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('stay.html') });
+const blocklist = () => store.get('mode', 'simple') === 'advanced' ? store.get('sites', '') : '';
+const shareBlocklist = () => chrome.storage.local.set({ blocklist: blocklist() });
+const blocked = url => isBlocked(url, parseSites(blocklist()));
+
+chrome.storage.session.onChanged.addListener(({ [tabKey]: change }) => {
+  if (!free && change?.newValue?.held && change.newValue.count !== change.oldValue?.count) showHold(change.newValue.held);
+});
+function showHold(url) {
   target = url;
   renderHold();
   if (!$('guess').hidden) $('name').focus();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   $('hold').animate({ transform: [0, -6, 5, -4, 2, 0].map(x => `translateX(${x}px)`) }, { duration: 420, easing: 'ease-in-out' });
-});
+}
+function setFree() {
+  free = true;
+  chrome.storage.session.set({ [tabKey]: { free } });
+}
 function renderHold() {
   if (!target) return;
   const site = new URL(target).hostname.replace(/^www\./, '');
@@ -224,6 +235,7 @@ $('menu').onsubmit = e => e.preventDefault();
 $('menu').oninput = () => {
   store.set('mode', $('menu').elements.mode.value);
   store.set('sites', $('sites').value);
+  shareBlocklist();
   showMenu();
   renderHold();
 };
@@ -252,4 +264,9 @@ addEventListener('keydown', e => {
 });
 
 showLang();
+shareBlocklist();
+// If the site had already opened, this tab was sent back: show the same bird again.
+const { held } = (await chrome.storage.session.get(tabKey))[tabKey] ?? {};
+if (held && sessionStorage.shown) store.set('queued', JSON.parse(sessionStorage.shown));
 show();
+if (held) showHold(held);

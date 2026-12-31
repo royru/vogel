@@ -31,5 +31,5 @@ Tests: `node --test 'tools/*.test.mjs'`
 
 - Photos: [Wikimedia Commons](https://commons.wikimedia.org), mainly its "Quality images", plus openly licensed [iNaturalist](https://www.inaturalist.org) photos for birds with few of those. They load directly from both sites. Photographer and licence are shown with each photo, which may be cropped to fit its frame.
 - Sounds: Wikimedia Commons and iNaturalist (from the latter only CC0, CC BY and CC BY-SA recordings).
-- Short descriptions: loaded from [Wikipedia](https://www.wikipedia.org) (CC BY-SA) when a name is revealed.
+- Short descriptions: loaded from [Wikipedia](https://www.wikipedia.org) (CC BY-SA) when a name is revealed, with a link to the bird's page at the [Vogelwarte](https://www.vogelwarte.ch).
 - Names and facts: [Wikidata](https://www.wikidata.org) and iNaturalist.

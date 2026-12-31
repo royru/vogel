@@ -1,5 +1,6 @@
 // Regenerates birds.json. Run: node tools/build-data.mjs
 // Raw API responses are kept in .cache/, so re-runs are quick; delete it to fetch fresh data.
+import { addVogelwarte, fetchSitemaps } from './vogelwarte.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
@@ -14,6 +15,7 @@ const INAT2 = 'https://api.inaturalist.org/v2/';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const BAD_IMAGE = /\b(eggs?|nests?|skeleton|skull|museum|mhnt|specimen|illustration|stamp|map|dead|feathers?|naumann|carcass|taxidermy|chicks?|nestlings?)\b/i;
 
+const vogelwarte = fetchSitemaps();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 await mkdir(CACHE, { recursive: true });
@@ -189,9 +191,10 @@ for (const b of birds) {
 const uses = {};
 for (const b of birds) for (const i of b.images) uses[i.page] = (uses[i.page] ?? 0) + 1;
 for (const b of birds) b.images = b.images.filter(i => uses[i.page] === 1);
+addVogelwarte(birds.filter(b => b.de), await vogelwarte);
 const ready = birds.filter(b => b.images.length && b.de && b.en);
 await writeFile(new URL('birds.json', ROOT), '[\n' + ready.map(b => JSON.stringify(b)).join(',\n') + '\n]\n');
 const n = f => ready.filter(f).length;
 console.log({ birds: ready.length, images: ready.reduce((s, b) => s + b.images.length, 0), fewerThan3: n(b => b.images.length < 3),
-  sounds: n(b => b.sound), wingspan: n(b => b.span), iucn: n(b => b.iucn), family: n(b => b.family) });
+  sounds: n(b => b.sound), wingspan: n(b => b.span), iucn: n(b => b.iucn), family: n(b => b.family), vogelwarte: n(b => b.vw) });
 console.log('no usable image:', birds.filter(b => !b.images.length).map(b => b.de).join(', ') || 'none');
