@@ -19,7 +19,7 @@
       </div>
       <button id="menu-button" popovertarget="menu">Menü</button>
     </div>
-    <form id="menu" popover>
+    <form id="menu" class="panel" popover>
       <fieldset>
         <legend>Modus</legend>
         <label><input type="radio" name="mode" value="simple"> <span><b>Einfach</b>Raten, wann du willst.</span></label>
@@ -29,7 +29,15 @@
         <label for="sites">Webseiten, eine pro Zeile</label>
         <textarea id="sites" rows="6" placeholder="instagram.com" spellcheck="false" autocapitalize="off"></textarea>
       </div>
+      <fieldset id="notes">
+        <label><input type="checkbox" name="showNotes"> <span><b>Notizen</b>Bei der Auflösung Notizen zum Bild schreiben.</span></label>
+        <button type="button" id="export" hidden>Notizen als Datei speichern</button>
+      </fieldset>
     </form>
+    <div id="note-panel" class="panel" popover>
+      <label for="note">Notiz zu diesem Bild</label>
+      <textarea id="note" rows="5" placeholder="Was fällt dir auf?" autofocus></textarea>
+    </div>
   </header>
 
   <h1 id="title"></h1>
@@ -52,6 +60,7 @@
         <button id="reveal" title="Name zeigen (R)">Auflösen</button>
         <button id="go" hidden></button>
         <button id="sound" title="Stimme abspielen (S)">Stimme hören</button>
+        <button id="note-button" popovertarget="note-panel" hidden>Notiz</button>
       </nav>
     </div>
     <figure>

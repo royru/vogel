@@ -60,6 +60,7 @@ function show() {
   $('sound').hidden = !bird.sound;
   soundState(false);
   credits();
+  showNote();
 }
 
 $('photo').onload = () => {
@@ -144,6 +145,7 @@ function renderAnswer() {
     return row;
   }));
   credits();
+  showNote();
   renderAbout();
 }
 
@@ -226,18 +228,41 @@ function renderHold() {
 }
 $('go').onclick = () => { location.href = target; };
 
+// Private notes on photos, only collected: { photo address: text }.
+function showNote() {
+  $('note-button').hidden = !done || !store.get('showNotes', false);
+  $('note').value = store.get('notes', {})[image.url] ?? '';
+}
+$('note').oninput = () => {
+  const { [image.url]: _, ...notes } = store.get('notes', {});
+  if ($('note').value.trim()) notes[image.url] = $('note').value;
+  store.set('notes', notes);
+};
+$('export').onclick = () => {
+  const notes = store.get('notes', {});
+  const list = birds.flatMap(b => b.images.filter(i => notes[i.url]).map(i => ({ note: notes[i.url], bird: b.de, latin: b.la, photo: i.url, page: i.page })));
+  const a = link('', URL.createObjectURL(new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' })));
+  a.download = 'vogel-notizen.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
 function showMenu() {
   const mode = store.get('mode', 'simple');
   $('menu').elements.mode.value = mode;
   $('sites-field').hidden = mode !== 'advanced';
+  $('menu').elements.showNotes.checked = store.get('showNotes', false);
+  $('export').hidden = !Object.keys(store.get('notes', {})).length;
 }
 $('menu').onsubmit = e => e.preventDefault();
 $('menu').oninput = () => {
   store.set('mode', $('menu').elements.mode.value);
   store.set('sites', $('sites').value);
   shareBlocklist();
+  store.set('showNotes', $('menu').elements.showNotes.checked);
   showMenu();
   renderHold();
+  showNote();
 };
 // Another tab may have changed the settings in the meantime.
 $('menu').onbeforetoggle = e => {

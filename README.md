@@ -15,6 +15,7 @@ There is no build step and there are no dependencies.
 - With the cursor outside the text field: `→` next bird, `S` sound, `R` reveal.
 - Deutsch, English and Latein at the top right switch the main name.
 - **Menü** at the top right: in the mode *Vogel vor Vergnügen* (bird before pleasure), the websites you list there open from a new tab only after one guess.
+- **Notizen** in the menu adds a button for writing a note on the photo once the name is revealed. Notes stay in your browser; the menu saves them as `vogel-notizen.json`.
 - Birds you miss come back more often. Progress stays in your browser.
 
 ## Data
